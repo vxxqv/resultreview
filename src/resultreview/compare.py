@@ -229,6 +229,6 @@ def compare_paths(baseline_path: Path, candidate_path: Path, policy_path: Path) 
             result.plots.append(Plot(plot.id, plot.label, plot.file, before, after))
         except InputError as exc:
             result.errors.append(f"{plot.label} · {exc}")
-    if not result.findings and not result.errors:
-        result.errors.append("The policy selected no numerical measurements from either run.")
+    if not result.errors and not any(finding.delta is not None for finding in result.findings):
+        result.errors.append("The policy produced no paired numerical measurements across the two runs.")
     return result
