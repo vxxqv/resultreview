@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install package
+        run: python -m pip install .
+      - name: Check comparison contract and CLI
+        run: python -m unittest discover -s tests
+      - name: Build demo from installed package
+        run: python scripts/build_demo.py
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Exercise the action on a known regression
+        id: review
+        uses: ./
+        with:
+          baseline: examples/classifier/baseline
+          candidate: examples/classifier/candidate
+          policy: examples/classifier/review.toml
+          fail-on-regression: "false"
+          artifact-name: classifier-review
+      - name: Verify verdict and artifact
+        shell: bash
+        env:
+          REVIEW_STATUS: ${{ steps.review.outputs.status }}
+          REPORT_URL: ${{ steps.review.outputs.artifact-url }}
+        run: |
+          test "$REVIEW_STATUS" = regression
+          test -n "$REPORT_URL"
