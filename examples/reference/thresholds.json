@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "fields": ["id", "unit", "direction", "kind", "tolerance", "baseline", "candidate", "verdict", "delta", "limit"],
+  "cases": [
+    ["rate-unchanged", "rate", "higher", "absolute", "0.03", "0.74", "0.74", "unchanged", "0", "0.03"],
+    ["rate-improves", "rate", "higher", "absolute", "0.03", "0.74", "0.75", "improved", "0.01", "0.03"],
+    ["rate-exact-boundary", "rate", "higher", "absolute", "0.03", "0.74", "0.71", "within-tolerance", "-0.03", "0.03"],
+    ["rate-before-boundary", "rate", "higher", "absolute", "0.03", "0.74", "0.710001", "within-tolerance", "-0.029999", "0.03"],
+    ["rate-past-boundary", "rate", "higher", "absolute", "0.03", "0.74", "0.709999", "regression", "-0.030001", "0.03"],
+    ["rare-class-regression", "rate", "higher", "absolute", "0.03", "0.74", "0.61", "regression", "-0.13", "0.03"],
+    ["latency-improves", "milliseconds", "lower", "absolute", "10", "200", "180", "improved", "-20", "10"],
+    ["latency-ties", "milliseconds", "lower", "absolute", "10", "200", "200", "unchanged", "0", "10"],
+    ["latency-boundary", "milliseconds", "lower", "absolute", "10", "200", "210", "within-tolerance", "10", "10"],
+    ["latency-regresses", "milliseconds", "lower", "absolute", "10", "200", "211", "regression", "11", "10"],
+    ["either-accepts-drop", "number", "either", "absolute", "2", "6", "4", "within-tolerance", "-2", "2"],
+    ["either-accepts-increase", "number", "either", "absolute", "2", "6", "8", "within-tolerance", "2", "2"],
+    ["either-flags-drop", "number", "either", "absolute", "2", "6", "3", "regression", "-3", "2"],
+    ["either-flags-increase", "number", "either", "absolute", "2", "6", "9", "regression", "3", "2"],
+    ["relative-exact-boundary", "seconds", "lower", "relative", "0.1", "2", "2.2", "within-tolerance", "0.2", "0.2"],
+    ["relative-exceeds-limit", "seconds", "lower", "relative", "0.1", "2", "2.201", "regression", "0.201", "0.2"],
+    ["relative-negative-base", "number", "higher", "relative", "0.2", "-10", "-12", "within-tolerance", "-2", "2"],
+    ["relative-zero-ties", "number", "lower", "relative", "0.2", "0", "0", "unchanged", "0", "0"],
+    ["relative-zero-regresses", "number", "lower", "relative", "0.2", "0", "0.0001", "regression", "0.0001", "0"],
+    ["relative-zero-improves", "number", "higher", "relative", "0.2", "0", "0.0001", "improved", "0.0001", "0"]
+  ]
+}

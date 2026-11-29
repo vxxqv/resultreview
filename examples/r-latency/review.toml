@@ -1,0 +1,13 @@
+version = 1
+name = "Request latency"
+
+[[tables]]
+id = "latency"
+label = "Request latency by route"
+file = "latency.csv"
+keys = ["route"]
+
+[[tables.columns]]
+name = "p95_ms"
+label = "p95 latency"
+threshold = { unit = "milliseconds", direction = "lower", kind = "relative", value = 0.1 }
