@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from resultreview.compare import Comparison
+from resultreview.compare import Comparison, compare_paths
 from resultreview.report import render
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +16,33 @@ FIXTURES = ROOT / "examples" / "classifier"
 
 
 class DeliveryTests(unittest.TestCase):
+    def test_record_creates_verifiable_manifest_and_preserves_it_by_default(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bundle = root / "generated"
+            bundle.mkdir()
+            for artifact in ("metrics.json", "cohorts.csv", "recall.png"):
+                shutil.copyfile(FIXTURES / "candidate" / artifact, bundle / artifact)
+            command = [
+                sys.executable, "-X", "utf8", "-m", "resultreview", "record",
+                str(bundle), "--policy", str(FIXTURES / "review.toml"),
+                "--run-id", "fixture-pr-1", "--commit", "f" * 40,
+                "--workflow", "classifier-quality", "--dataset", "synthetic-classifier-1000-v1",
+                "--evaluation", "classifier-quality-v1",
+            ]
+            first = subprocess.run(command, capture_output=True, timeout=30)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            run = bundle / "run.json"
+            original = run.read_bytes()
+            self.assertEqual(json.loads(original)["run_id"], "fixture-pr-1")
+            same = subprocess.run(command, capture_output=True, timeout=30)
+            self.assertEqual(same.returncode, 2)
+            self.assertEqual(run.read_bytes(), original)
+            refreshed = subprocess.run([*command, "--replace"], capture_output=True, timeout=30)
+            self.assertEqual(refreshed.returncode, 0, refreshed.stderr)
+            result = compare_paths(FIXTURES / "baseline", bundle, FIXTURES / "review.toml")
+            self.assertEqual(result.status, "regression")
+
     def test_each_exit_code_still_writes_a_report(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

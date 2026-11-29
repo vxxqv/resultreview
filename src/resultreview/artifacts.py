@@ -3,15 +3,17 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import json
 import re
 import struct
 import zlib
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 from urllib.parse import urlsplit
 
-from .policy import TableRule
+from .policy import Policy, TableRule
 from .validation import InputError, label, parse_json, read_limited, record, relative_file, utf8
 
 MAX_BUNDLE_BYTES = 24 * 1024 * 1024
@@ -84,33 +86,78 @@ def manifest(data: bytes) -> tuple[Provenance, dict[str, str]]:
     return provenance, hashes
 
 
+def run_directory(root: Path) -> Path:
+    try:
+        root = root.resolve()
+    except (OSError, RuntimeError) as exc:
+        raise InputError("Run directory could not be resolved.") from exc
+    if not root.is_dir():
+        raise InputError("Run directory could not be found.")
+    return root
+
+
+def artifact_location(root: Path, name: str) -> Path:
+    try:
+        result = (root / name).resolve()
+    except (OSError, RuntimeError) as exc:
+        raise InputError(f"{name} could not be resolved.") from exc
+    if not result.is_relative_to(root):
+        raise InputError(f"{name} resolves outside the run directory.")
+    return result
+
+
+def record_run(root: Path, policy: Policy, provenance: Provenance, *, replace: bool = False) -> Path:
+    root = run_directory(root)
+    files = {rule.file for rule in (*policy.metrics, *policy.tables, *policy.plots)}
+    if any(file.casefold() == "run.json" for file in files):
+        raise InputError("The comparison policy cannot select run.json as a result artifact.")
+    hashes = {}
+    total_bytes = 0
+    for name in sorted(files):
+        content = read_limited(artifact_location(root, name), name)
+        total_bytes += len(content)
+        if total_bytes > MAX_BUNDLE_BYTES:
+            raise InputError("Selected artifacts exceed the 24 MiB bundle limit.")
+        hashes[name] = hashlib.sha256(content).hexdigest()
+
+    details = {key: value for key, value in asdict(provenance).items() if value is not None}
+    fields = {"version": 1, **details, "artifacts": hashes}
+    data = (json.dumps(fields, ensure_ascii=True, indent=2) + "\n").encode("utf-8")
+    manifest(data)
+    path = root / "run.json"
+    if replace:
+        with TemporaryDirectory(prefix=".run-", dir=root) as temporary:
+            source = Path(temporary) / "run.json"
+            source.write_bytes(data)
+            source.replace(path)
+    else:
+        try:
+            handle = path.open("xb")
+        except FileExistsError as exc:
+            raise InputError("run.json already exists. Use --replace to regenerate it.") from exc
+        try:
+            with handle:
+                handle.write(data)
+        except OSError:
+            path.unlink(missing_ok=True)
+            raise
+    return path
+
+
 class Bundle:
     def __init__(self, root: Path) -> None:
-        try:
-            self.root = root.resolve()
-        except (OSError, RuntimeError) as exc:
-            raise InputError("Run directory could not be resolved.") from exc
-        if not self.root.is_dir():
-            raise InputError("Run directory could not be found.")
-        self.provenance, self.hashes = manifest(read_limited(self._location("run.json"), "run.json", 64 * 1024))
+        self.root = run_directory(root)
+        location = artifact_location(self.root, "run.json")
+        self.provenance, self.hashes = manifest(read_limited(location, "run.json", 64 * 1024))
         self._files: dict[str, bytes] = {}
         self._json_values: dict[str, Any] = {}
         self._bytes_read = 0
-
-    def _location(self, name: str) -> Path:
-        try:
-            result = (self.root / name).resolve()
-        except (OSError, RuntimeError) as exc:
-            raise InputError(f"{name} could not be resolved.") from exc
-        if not result.is_relative_to(self.root):
-            raise InputError(f"{name} resolves outside the run directory.")
-        return result
 
     def file(self, name: str) -> bytes:
         if name not in self._files:
             if name not in self.hashes:
                 raise InputError(f"{name} has no checksum in run.json.")
-            data = read_limited(self._location(name), name)
+            data = read_limited(artifact_location(self.root, name), name)
             if hashlib.sha256(data).hexdigest() != self.hashes[name]:
                 raise InputError(f"{name} does not match the SHA-256 checksum in run.json.")
             self._bytes_read += len(data)
