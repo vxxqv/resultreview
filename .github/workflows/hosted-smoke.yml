@@ -1,0 +1,46 @@
+name: Verify GitHub baseline retrieval
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  paired:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install .
+      - name: Retrieve baseline from the successful push at this exact commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result-review fetch-baseline --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+            --base-sha "$GITHUB_SHA" --artifact resultreview-ci-baseline --output build/fetched-baseline
+      - name: Record the candidate
+        run: python scripts/prepare_example.py candidate build/paired-candidate
+      - name: Compare and attach
+        id: review
+        uses: ./
+        with:
+          baseline: build/fetched-baseline
+          candidate: build/paired-candidate
+          policy: examples/classifier/review.toml
+          artifact-name: paired-report
+      - name: Verify the quality decision and attached artifact
+        shell: bash
+        env:
+          REVIEW_STATUS: ${{ steps.review.outputs.status }}
+          REPORT_URL: ${{ steps.review.outputs.artifact-url }}
+        run: |
+          test "$REVIEW_STATUS" = regression
+          test -n "$REPORT_URL"
