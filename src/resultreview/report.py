@@ -21,6 +21,7 @@ DEMO_CASES = (
     ("index.html", "Hidden regression"),
     ("reordered.html", "Reordered rows"),
     ("incomparable.html", "Different dataset"),
+    ("coverage.html", "Low row overlap"),
 )
 
 
@@ -229,6 +230,9 @@ def render(
     if result.plots:
         counts.append(f"{len(result.plots)} plot {'pair' if len(result.plots) == 1 else 'pairs'}")
     overview = " · ".join(counts) if result.findings else ""
+    if demo == "coverage.html":
+        description = "The candidate misses the shared-key threshold even though overall accuracy improves."
+        overview = ""
     tabs = demo_navigation(demo) if demo is not None else ""
     metadata = demo_head(demo_site, demo) if demo_site is not None and demo is not None else ""
     links = '<a href="#provenance" class="nav-anchor">Run provenance <span aria-hidden="true">↓</span></a>'
