@@ -28,13 +28,21 @@ class ComparisonTests(unittest.TestCase):
     def compare(self):
         return compare_paths(self.baseline, self.candidate, self.policy)
 
-    def replace(self, name: str, content: bytes, *, checksum: bool = True) -> None:
-        (self.candidate / name).write_bytes(content)
+    def replace(self, name: str, content: bytes, *, checksum: bool = True, side: Path | None = None) -> None:
+        folder = side if side is not None else self.candidate
+        (folder / name).write_bytes(content)
         if checksum:
-            manifest = self.candidate / "run.json"
+            manifest = folder / "run.json"
             run = json.loads(manifest.read_bytes())
             run["artifacts"][name] = hashlib.sha256(content).hexdigest()
             manifest.write_text(json.dumps(run), encoding="utf-8")
+
+    def coverage_policy(self, fraction: str | None) -> None:
+        policy = (EXAMPLES / "review.toml").read_text(encoding="utf-8")
+        setting = 'key_changes = "allow"'
+        if fraction is not None:
+            setting += f"\nminimum_shared_fraction = {fraction}"
+        self.policy.write_text(policy.replace('key_changes = "reject"', setting), encoding="utf-8")
 
     def test_aggregate_improves_while_rare_class_regresses(self) -> None:
         comparison = self.compare()
@@ -139,6 +147,78 @@ class ComparisonTests(unittest.TestCase):
         result = self.compare()
         self.assertEqual(result.exit_code, 0)
         self.assertEqual({row.key: row.status for row in result.findings}[("common",)], "unchanged")
+
+    def test_minimum_shared_fraction_checks_both_sides_and_keeps_findings(self) -> None:
+        self.replace("cohorts.csv", b"class,recall\ncommon,0.951111\nnew,0.82\nnewer,0.88\n")
+        self.coverage_policy(None)
+        self.assertEqual(self.compare().exit_code, 0)
+
+        self.coverage_policy("0.5")
+        result = self.compare()
+        self.assertEqual((result.status, result.exit_code), ("incomparable", 2))
+        self.assertIn("at least 50% shared row keys on each side", result.errors[0])
+        self.assertIn("1 of 2 baseline keys (50.00%)", result.errors[0])
+        self.assertIn("1 of 3 candidate keys (33.33%)", result.errors[0])
+        self.assertEqual(result.export()["version"], 1)
+        self.assertEqual(
+            {row.key: row.status for row in result.findings},
+            {(): "improved", ("common",): "unchanged", ("new",): "added", ("newer",): "added", ("rare",): "removed"},
+        )
+
+        reversed_result = compare_paths(self.candidate, self.baseline, self.policy)
+        self.assertEqual(reversed_result.exit_code, 2)
+        self.assertIn("1 of 3 baseline keys (33.33%)", reversed_result.errors[0])
+        self.assertIn("1 of 2 candidate keys (50.00%)", reversed_result.errors[0])
+
+    def test_minimum_shared_fraction_uses_the_exact_boundary(self) -> None:
+        self.replace("cohorts.csv", b"class,recall\nrare,0.74\ncommon,0.951111\nadded,0.8\n")
+        for fraction, code in (
+            ("0.666666666666666666666666666666666666666666666666666666666666", 0),
+            ("0.666666666666666666666666666666666666666666666666666666666667", 2),
+        ):
+            with self.subTest(fraction=fraction):
+                self.coverage_policy(fraction)
+                self.assertEqual(self.compare().exit_code, code)
+
+        self.replace("cohorts.csv", b"class,recall\ncommon,0.951111\nnew,0.85\n")
+        self.coverage_policy("0.50")
+        self.assertEqual(self.compare().exit_code, 0)
+
+    def test_minimum_shared_fraction_handles_empty_and_disjoint_tables(self) -> None:
+        self.baseline = self.root / "baseline"
+        shutil.copytree(EXAMPLES / "baseline", self.baseline)
+        self.replace("cohorts.csv", b"class,recall\n", side=self.baseline)
+        for candidate, counts in (
+            (b"class,recall\n", "0 of 0 candidate keys (0.00%)"),
+            (b"class,recall\nnovel,0.82\n", "0 of 1 candidate keys (0.00%)"),
+        ):
+            with self.subTest(candidate=candidate):
+                self.replace("cohorts.csv", candidate)
+                self.coverage_policy("0.01")
+                result = self.compare()
+                self.assertEqual(result.exit_code, 2)
+                self.assertIn("0 of 0 baseline keys (0.00%)", result.errors[0])
+                self.assertIn(counts, result.errors[0])
+                self.coverage_policy("0")
+                self.assertEqual(self.compare().exit_code, 0)
+
+        self.replace("cohorts.csv", b"class,recall\ncommon,0.951111\n", side=self.baseline)
+        self.coverage_policy("0.01")
+        self.assertIn("0 of 1 baseline keys (0.00%) and 0 of 1 candidate keys (0.00%)", self.compare().errors[0])
+
+    def test_minimum_shared_fraction_preserves_regression_when_coverage_passes(self) -> None:
+        self.coverage_policy("1")
+        result = self.compare()
+        self.assertEqual((result.status, result.exit_code), ("regression", 1))
+        self.assertFalse(result.errors)
+
+    def test_minimum_shared_fraction_rejects_invalid_numbers(self) -> None:
+        for fraction in ("-0.01", "1.01", "true", '"0.9"', "inf", "nan"):
+            with self.subTest(fraction=fraction):
+                self.coverage_policy(fraction)
+                result = self.compare()
+                self.assertEqual(result.exit_code, 2)
+                self.assertIn("minimum_shared_fraction", result.errors[0])
 
     def test_policy_rejects_parent_artifact_paths(self) -> None:
         policy = self.policy.read_text(encoding="utf-8").replace('file = "metrics.json"', 'file = "../metrics.json"')

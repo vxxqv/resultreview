@@ -179,6 +179,22 @@ def compare_table(
     errors = []
     if rule.key_changes == "reject" and (removed or added):
         errors.append(f"{rule.label} requires matching row keys. Found {added} added and {removed} removed.")
+    minimum = rule.minimum_shared_fraction
+    if minimum is not None:
+        shared = len(left) - removed
+        numerator, denominator = minimum.as_integer_ratio()
+        # The larger denominator requires both tables to meet the same fraction.
+        if shared * denominator < numerator * max(len(left), len(right), 1):
+            with localcontext() as context:
+                context.prec = DECIMAL_PRECISION
+                baseline_pct = Decimal(100 * shared) / max(len(left), 1)
+                candidate_pct = Decimal(100 * shared) / max(len(right), 1)
+                required_pct = format((minimum * 100).normalize(), "f")
+            errors.append(
+                f"{rule.label} requires at least {required_pct}% shared row keys on each side. "
+                f"Found {shared} of {len(left)} baseline keys ({baseline_pct:.2f}%) and "
+                f"{shared} of {len(right)} candidate keys ({candidate_pct:.2f}%). Observed percentages are rounded."
+            )
     return results, errors
 
 
