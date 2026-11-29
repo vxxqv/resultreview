@@ -57,4 +57,8 @@ See the [baseline workflow](docs/github-actions.md) for selecting the successful
 | [Troubleshooting](docs/troubleshooting.md) | Recover missing, expired, or incomparable baselines. |
 | [Changelog](CHANGELOG.md) | Read versioned changes and compatibility notes. |
 
+## Cite this software
+
+Cite the archived source for [ResultReview 0.2.0](https://doi.org/10.5281/zenodo.24665532). [CITATION.cff](CITATION.cff) records its version, authorship, and DOI.
+
 To develop from the current checkout, run `python -m pip install -e .` and `python -m unittest discover -s tests`. Share a small example and the comparison that you expected. [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
