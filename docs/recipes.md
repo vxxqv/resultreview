@@ -8,6 +8,8 @@ The [three Python demo cases](../examples/classifier/) use the same report rende
 
 The [synthetic coverage policy](../examples/key-coverage/review.toml) allows additions and removals while requiring half of each table's keys to be shared. The candidate export drops `rare`, adds two keys, and retains `common`. Overall accuracy still rises from 93.0% to 93.2%.
 
+[Open the low-overlap report in the browser](https://vxxqv.github.io/resultreview/coverage.html) or reproduce it from the checkout.
+
 ```sh
 result-review compare examples/classifier/baseline examples/key-coverage/candidate --policy examples/key-coverage/review.toml --output build/coverage.html
 ```

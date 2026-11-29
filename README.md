@@ -10,7 +10,7 @@ ResultReview compares the files produced by two CI runs. It matches CSV rows by 
 
 [![ResultReview report showing a 13-point drop in rare-class recall despite increased overall accuracy](docs/demo.png)](https://vxxqv.github.io/resultreview/)
 
-The synthetic example rises from **93.0% to 93.2% overall accuracy** while recall for a small class drops from **74% to 61%**. ResultReview identifies the failing row, shows the 3-point limit, and links the results to the two runs. Try the harmless row reorder and the incomparable dataset from the same demo.
+The synthetic example rises from **93.0% to 93.2% overall accuracy** while recall for a small class drops from **74% to 61%**. ResultReview identifies the failing row, shows the 3-point limit, and links the results to the two runs. Try the harmless row reorder, the incomparable dataset, and a [low-overlap comparison](https://vxxqv.github.io/resultreview/coverage.html) where the aggregate improves but too few row keys match.
 
 ## Quickstart
 
@@ -23,7 +23,7 @@ python -m pip install https://github.com/vxxqv/resultreview/releases/download/v0
 result-review compare examples/classifier/baseline examples/classifier/candidate --policy examples/classifier/review.toml --output build/review.html
 ```
 
-Open `build/review.html`. This example returns exit code `1` and writes both HTML and JSON. Replace `candidate` with `reordered` for a pass, or `different-data` for an incomparable report. To build all three locally, run `python scripts/build_demo.py`.
+Open `build/review.html`. This example returns exit code `1` and writes both HTML and JSON. Replace `candidate` with `reordered` for a pass, or `different-data` for an incomparable report. To build all four browser reports, install the current checkout with `python -m pip install .`, run `python scripts/build_demo.py`, and open `build/demo/index.html`.
 
 | Command | Use it to |
 | --- | --- |
