@@ -165,6 +165,11 @@ class ComparisonTests(unittest.TestCase):
             {(): "improved", ("common",): "unchanged", ("new",): "added", ("newer",): "added", ("rare",): "removed"},
         )
 
+        reversed_result = compare_paths(self.candidate, self.baseline, self.policy)
+        self.assertEqual(reversed_result.exit_code, 2)
+        self.assertIn("1 of 3 baseline keys (33.33%)", reversed_result.errors[0])
+        self.assertIn("1 of 2 candidate keys (50.00%)", reversed_result.errors[0])
+
     def test_minimum_shared_fraction_uses_the_exact_boundary(self) -> None:
         self.replace("cohorts.csv", b"class,recall\nrare,0.74\ncommon,0.951111\nadded,0.8\n")
         for fraction, code in (
