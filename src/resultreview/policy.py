@@ -45,6 +45,7 @@ class TableRule:
     keys: tuple[str, ...]
     key_changes: str
     columns: tuple[ColumnRule, ...]
+    minimum_shared_fraction: Decimal | None = None
 
 
 @dataclass(frozen=True)
@@ -107,7 +108,8 @@ def parse_metric(value: Any, index: int) -> MetricRule:
 def parse_table(value: Any, index: int) -> TableRule:
     name = f"tables[{index}]"
     value = record(
-        value, name, required=("id", "label", "file", "keys", "columns"), optional=("key_changes",),
+        value, name, required=("id", "label", "file", "keys", "columns"),
+        optional=("key_changes", "minimum_shared_fraction"),
     )
     keys = tuple(label(item, f"{name}.key") for item in items(value["keys"], f"{name}.keys", 8))
     if not keys or len(keys) != len(set(keys)):
@@ -124,7 +126,13 @@ def parse_table(value: Any, index: int) -> TableRule:
     if not columns or len(used) != len(keys) + len(columns):
         raise InputError(f"{name} must select distinct key and measured columns.")
     key_changes = choice(value.get("key_changes", "reject"), f"{name}.key_changes", ("reject", "allow"))
-    return TableRule(*descriptor(value, name), keys, key_changes, tuple(columns))
+    minimum_shared_fraction = None
+    if "minimum_shared_fraction" in value:
+        field_name = f"{name}.minimum_shared_fraction"
+        minimum_shared_fraction = decimal_value(value["minimum_shared_fraction"], field_name)
+        if not 0 <= minimum_shared_fraction <= 1:
+            raise InputError(f"{field_name} must be between 0 and 1.")
+    return TableRule(*descriptor(value, name), keys, key_changes, tuple(columns), minimum_shared_fraction)
 
 
 def parse_plot(value: Any, index: int) -> PlotRule:
