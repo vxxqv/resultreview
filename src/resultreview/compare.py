@@ -165,17 +165,11 @@ def compare_table(
     right = measurements(after, "Candidate")
     results = []
     for key in sorted(keys):
-        if key not in left:
-            status = "added"
-        elif key not in right:
-            status = "removed"
-        else:
-            status = None
         for index, column in enumerate(rule.columns):
             old = left[key][index] if key in left else None
             new = right[key][index] if key in right else None
             if old is None or new is None:
-                verdict, delta, limit = status, None, None
+                verdict, delta, limit = ("added" if old is None else "removed"), None, None
             else:
                 verdict, delta, limit = outcome(old, new, column.threshold)
             results.append(Finding(
@@ -235,4 +229,6 @@ def compare_paths(baseline_path: Path, candidate_path: Path, policy_path: Path) 
             result.plots.append(Plot(plot.id, plot.label, plot.file, before, after))
         except InputError as exc:
             result.errors.append(f"{plot.label} · {exc}")
+    if not result.findings and not result.errors:
+        result.errors.append("The policy selected no numerical measurements from either run.")
     return result
