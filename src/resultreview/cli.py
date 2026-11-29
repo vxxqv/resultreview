@@ -16,10 +16,15 @@ from .report import context, escape, measure_name, number, render
 from .validation import InputError
 
 
-def write_reports(result: Comparison, output: Path, *, demo: str | None = None) -> tuple[Path, Path]:
+def write_reports(
+    result: Comparison, output: Path, *, demo: str | None = None,
+    demo_site: str | None = None, repository: str | None = None,
+) -> tuple[Path, Path]:
     data_path = output.with_suffix(".json")
     data = (json.dumps(result.export(), ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    document = render(result, download=(data_path.name, data), demo=demo)
+    document = render(
+        result, download=(data_path.name, data), demo=demo, demo_site=demo_site, repository=repository,
+    )
     output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(prefix=".resultreview-", dir=output.parent) as working:
         base = Path(working)

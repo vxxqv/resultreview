@@ -42,12 +42,13 @@ a:hover { text-decoration-thickness: 2px; }
 .mark::before { height: 8px; left: 7px; }
 .mark::after { height: 14px; left: 14px; }
 .nav-anchor { color: var(--muted); font-weight: 650; font-size: 13px; }
+.report-nav { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px 20px; }
+.demo-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 19px; }
 main { max-width: 1176px; margin: auto; padding: 28px 28px 38px; }
 .example-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 19px;
 }
 .example-nav a {
   display: inline-block;
@@ -164,7 +165,9 @@ code { font-family: var(--mono); }
   main { padding-top: 16px; }
   .hero.with-detail, .plot-grid, .provenance-grid { grid-template-columns: minmax(0, 1fr); }
   .hero { padding: 22px 17px; }
-  .example-nav { margin-bottom: 12px; gap: 3px; }
+  .demo-tools { margin-bottom: 12px; }
+  .report-nav { gap: 4px 10px; }
+  .example-nav { gap: 3px; }
   .example-nav a { font-size: 12px; padding: 6px 7px; }
   .table-scroll { overflow: visible; border: 0; background: transparent; }
   table, tbody { display: block; }

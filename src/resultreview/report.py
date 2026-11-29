@@ -202,7 +202,23 @@ def error_panel(result: Comparison) -> str:
     return f'<section class="input-issues" aria-label="Input issues"><h2>What prevented comparison</h2><ul>{items}</ul></section>'
 
 
-def render(result: Comparison, *, download: tuple[str, bytes] | None = None, demo: str | None = None) -> str:
+def demo_head(site: str, page: str) -> str:
+    title = "ResultReview · Compare the outputs from two CI runs"
+    description = "Find the exact result that regressed. Compare keyed CSVs, JSON metrics, and plots in one report."
+    canonical = site if page == "index.html" else site + page
+    return f"""<meta name="description" content="{escape(description)}">
+    <link rel="canonical" href="{escape(canonical)}">
+    <meta property="og:title" content="{escape(title)}">
+    <meta property="og:description" content="{escape(description)}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{escape(canonical)}">
+    <meta property="og:image" content="{escape(site + 'preview.png')}">"""
+
+
+def render(
+    result: Comparison, *, download: tuple[str, bytes] | None = None, demo: str | None = None,
+    demo_site: str | None = None, repository: str | None = None,
+) -> str:
     css = files("resultreview").joinpath("report.css").read_text(encoding="utf-8")
     verdict, description = VERDICTS[result.status]
     issue_section = error_panel(result)
@@ -214,6 +230,15 @@ def render(result: Comparison, *, download: tuple[str, bytes] | None = None, dem
         counts.append(f"{len(result.plots)} plot {'pair' if len(result.plots) == 1 else 'pairs'}")
     overview = " · ".join(counts) if result.findings else ""
     tabs = demo_navigation(demo) if demo is not None else ""
+    metadata = demo_head(demo_site, demo) if demo_site is not None and demo is not None else ""
+    links = '<a href="#provenance" class="nav-anchor">Run provenance <span aria-hidden="true">↓</span></a>'
+    if repository is not None:
+        repo = escape(repository)
+        links = (
+            f'<a class="nav-anchor" href="{repo}/#quickstart">Quickstart</a>'
+            f'<a class="nav-anchor" href="{repo}">Source on GitHub</a>'
+        )
+    files_link = '<a class="nav-anchor" href="classifier-fixtures.zip">Get the demo fixtures ↓</a>' if demo else ""
     spotlight = primary_finding(result)
     header_class = "hero with-detail" if spotlight else "hero"
     return f"""<!doctype html>
@@ -223,16 +248,17 @@ def render(result: Comparison, *, download: tuple[str, bytes] | None = None, dem
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>{escape(result.name)} — {verdict} | ResultReview</title>
+  {metadata}
   <style>{css}</style>
 </head>
 <body>
   <a href="#report" class="skip">Skip to report</a>
   <header class="top"><div class="top-inner">
     <div class="brand"><span class="mark" aria-hidden="true"></span>ResultReview</div>
-    <a href="#provenance" class="nav-anchor">Run provenance <span aria-hidden="true">↓</span></a>
+    <nav class="report-nav" aria-label="Report links">{links}</nav>
   </div></header>
   <main id="report">
-    {tabs}
+    {f'<div class="demo-tools">{tabs}{files_link}</div>' if demo else ""}
     <section class="{header_class} {result.status}" aria-label="Comparison decision">
       <div class="intro">
         <p class="decision"><span aria-hidden="true"></span>{verdict}</p>
