@@ -45,7 +45,7 @@ The selector checks the most recent 100 matching workflow runs for the exact rep
 ```yaml
 - name: Review the recorded candidate
   id: review
-  uses: vxxqv/resultreview@v0.1.0
+  uses: vxxqv/resultreview@v0.1.1
   with:
     baseline: results/base
     candidate: results/pr

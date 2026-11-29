@@ -34,7 +34,9 @@ The HTML opens offline and includes a JSON download. The CLI also saves the JSON
 | `kind` | `absolute` applies the declared value directly. `relative` applies that fraction of the absolute baseline. A relative limit at zero is zero. |
 | `plots` | Selected PNG pairs are rendered side by side. The report shows whether their file checksums changed. |
 
-A change exactly at the limit passes. For CSVs the CLI accepts a UTF-8 header and comma-separated values. Extra columns may be present. Selected values must be finite and within the documented unit domain. Per-file input is limited to 8 MiB, with 24 MiB across the selected files in each bundle. A CSV can have up to 5,000 rows, and the complete report can contain up to 10,000 findings. PNGs have a 3 MiB file limit, a 4,096-pixel side limit, and an 8-million-pixel area limit.
+A change exactly at the limit passes. If the policy compares no JSON metrics and no shared CSV row values, the result is incomparable. Added and removed rows still appear in the report.
+
+For CSVs the CLI accepts a UTF-8 header and comma-separated values. Extra columns may be present. Selected values must be finite and within the documented unit domain. Per-file input is limited to 8 MiB, with 24 MiB across the selected files in each bundle. A CSV can have up to 5,000 rows, and the complete report can contain up to 10,000 findings. PNGs have a 3 MiB file limit, a 4,096-pixel side limit, and an 8-million-pixel area limit.
 
 Source artifacts must match the recorded SHA-256 checksums. The manifest also identifies the exact run, commit, workflow, dataset, and evaluation. An unavailable baseline, a different dataset or evaluation, a missing field, or a failed checksum is incomparable. Use a successful run at the desired base commit to recover a missing baseline.
 

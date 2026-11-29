@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 · 29 November 2026
+
+- Require at least one paired numerical measurement for a passing comparison. Reports still show added and removed rows when the result is incomparable.
+
 ## 0.1.0 · 29 November 2026
 
 - Record run manifests with source commits, evaluation identity, and SHA-256 checksums.
