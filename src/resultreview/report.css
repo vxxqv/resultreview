@@ -134,6 +134,7 @@ tr[data-status="regression"] { background: #fff5f0; }
 .finding-status.regression { color: var(--red); }
 .finding-status.improved { color: var(--green); }
 .finding-status.added, .finding-status.removed { color: var(--amber); }
+.mobile-label { display: none; }
 .plot-card, .provenance-card, .input-issues {
   padding: 14px;
   border-radius: 10px;
@@ -165,7 +166,15 @@ code { font-family: var(--mono); }
   .hero { padding: 22px 17px; }
   .example-nav { margin-bottom: 12px; gap: 3px; }
   .example-nav a { font-size: 12px; padding: 6px 7px; }
-  th, td { padding: 8px; }
+  .table-scroll { overflow: visible; border: 0; background: transparent; }
+  table, tbody { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; padding: 10px 12px; border: 1px solid var(--quiet); border-radius: 9px; background: white; }
+  tbody tr + tr { margin-top: 8px; }
+  tbody th { grid-column: 1 / -1; padding: 0; font-size: 14px; }
+  tbody td { padding: 0; white-space: normal; overflow-wrap: anywhere; font-size: 13px; }
+  .compact-limit { grid-column: span 2; }
+  .mobile-label { display: block; color: var(--muted); font-size: 11px; font-weight: 650; }
   .spotlight { padding: 12px; }
   .spotlight-values strong { font-size: clamp(13px, 4vw, 20px); }
 }

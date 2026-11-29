@@ -100,15 +100,15 @@ def measurements(result: Comparison) -> str:
         if first and finding.status == "regression":
             row_id = ' id="regressions"'
             first = False
-        rows.append(f"""<tr data-status="{finding.status}"{row_id}>
-          <th scope="row">{escape(measure_name(finding))}
+        rows.append(f"""<tr role="row" data-status="{finding.status}"{row_id}>
+          <th role="rowheader" scope="row">{escape(measure_name(finding))}
             <span class="row-source">{escape(finding.group)} · {escape(finding.source)}</span>
           </th>
-          <td class="numeric" title="{escape(str(finding.before)) if finding.before is not None else ''}">{escape(before)}</td>
-          <td class="numeric" title="{escape(str(finding.after)) if finding.after is not None else ''}">{escape(after)}</td>
-          <td class="numeric {finding.status}" title="{escape(str(finding.delta)) if finding.delta is not None else ''}">{escape(change)}</td>
-          <td>{escape(context(finding))}</td>
-          <td><span class="finding-status {finding.status}">{FINDING_LABELS[finding.status]}</span></td>
+          <td role="cell" class="numeric" title="{escape(str(finding.before)) if finding.before is not None else ''}"><span class="mobile-label" aria-hidden="true">Baseline</span>{escape(before)}</td>
+          <td role="cell" class="numeric" title="{escape(str(finding.after)) if finding.after is not None else ''}"><span class="mobile-label" aria-hidden="true">Candidate</span>{escape(after)}</td>
+          <td role="cell" class="numeric {finding.status}" title="{escape(str(finding.delta)) if finding.delta is not None else ''}"><span class="mobile-label" aria-hidden="true">Change</span>{escape(change)}</td>
+          <td role="cell" class="compact-limit"><span class="mobile-label" aria-hidden="true">Policy limit</span>{escape(context(finding))}</td>
+          <td role="cell"><span class="mobile-label" aria-hidden="true">Verdict</span><span class="finding-status {finding.status}">{FINDING_LABELS[finding.status]}</span></td>
         </tr>""")
     filters = ""
     if flagged:
@@ -119,11 +119,11 @@ def measurements(result: Comparison) -> str:
     return f"""<section class="report-section" id="measurements">
       <div class="section-heading"><h2>Measured results</h2>{filters}</div>
       <div class="table-scroll" role="region" aria-label="Measurement comparison" tabindex="0">
-        <table>
-          <thead><tr><th scope="col">Measure</th><th scope="col">Baseline</th>
-          <th scope="col">Candidate</th><th scope="col">Change</th>
-          <th scope="col">Policy limit</th><th scope="col">Verdict</th></tr></thead>
-          <tbody>{''.join(rows)}</tbody>
+        <table role="table">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Measure</th><th role="columnheader" scope="col">Baseline</th>
+          <th role="columnheader" scope="col">Candidate</th><th role="columnheader" scope="col">Change</th>
+          <th role="columnheader" scope="col">Policy limit</th><th role="columnheader" scope="col">Verdict</th></tr></thead>
+          <tbody role="rowgroup">{''.join(rows)}</tbody>
         </table>
       </div>
     </section>"""

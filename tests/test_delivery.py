@@ -75,7 +75,7 @@ class DeliveryTests(unittest.TestCase):
                         self.assertIn("3.0 pp max drop", summary.read_text(encoding="utf-8"))
                     if exit_code == 2:
                         self.assertIn("What prevented comparison", doc)
-                        self.assertNotIn("<table>", doc)
+                        self.assertNotIn('<table role="table">', doc)
 
     def test_report_escapes_user_supplied_text(self) -> None:
         unsafe = Comparison(
