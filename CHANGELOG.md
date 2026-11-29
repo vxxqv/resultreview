@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Add `minimum_shared_fraction` to keyed CSV rules. ResultReview reports an incomparable result when either run has too few shared row keys and retains the measurements and key changes in the report.
+- Report the shared counts and percentages for both runs. The policy decision uses the exact configured fraction.
+- Add a [runnable coverage example](docs/recipes.md#check-which-csv-rows-still-match) where overall accuracy improves and a class disappears from the candidate export.
+
+Existing policies keep their behavior. Report, manifest, and policy schemas remain at version 1.
+
 ## 0.1.1 · 29 November 2026
 
 - Require at least one paired numerical measurement for a passing comparison. Reports still show added and removed rows when the result is incomparable.
