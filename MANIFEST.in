@@ -1,0 +1,7 @@
+include LICENSE README.md CONTRIBUTING.md SECURITY.md action.yml
+include .github/workflows/ci.yml
+recursive-include docs *.md *.png
+recursive-include examples *.md *.py *.toml *.json *.csv *.png
+recursive-include scripts *.py
+recursive-include tests *.py
+global-exclude __pycache__ *.py[cod]
