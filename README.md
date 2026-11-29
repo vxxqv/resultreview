@@ -19,7 +19,7 @@ ResultReview requires Python 3.11 or newer and has no runtime dependencies.
 ```sh
 git clone https://github.com/vxxqv/resultreview.git
 cd resultreview
-python -m pip install https://github.com/vxxqv/resultreview/releases/download/v0.1.0/resultreview-0.1.0-py3-none-any.whl
+python -m pip install https://github.com/vxxqv/resultreview/releases/download/v0.1.1/resultreview-0.1.1-py3-none-any.whl
 result-review compare examples/classifier/baseline examples/classifier/candidate --policy examples/classifier/review.toml --output build/review.html
 ```
 
@@ -36,7 +36,7 @@ Open `build/review.html`. This example returns exit code `1` and writes both HTM
 Start in report-only mode to review changes against tolerances on a couple of representative PRs. Enable blocking once the team agrees on the limits. The Action attaches the report before it applies the verdict.
 
 ```yaml
-- uses: vxxqv/resultreview@v0.1.0
+- uses: vxxqv/resultreview@v0.1.1
   with:
     baseline: results/base
     candidate: results/pr

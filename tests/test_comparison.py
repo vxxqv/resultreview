@@ -115,6 +115,31 @@ class ComparisonTests(unittest.TestCase):
         self.policy.write_text(policy, encoding="utf-8")
         self.assertEqual(self.compare().exit_code, 0)
 
+    def test_allow_key_changes_requires_some_paired_measurements(self) -> None:
+        self.policy.write_text(
+            'version = 1\nname = "CSV only"\n'
+            '[[tables]]\n'
+            'id = "class-recall"\nlabel = "Recall by class"\nfile = "cohorts.csv"\n'
+            'keys = ["class"]\nkey_changes = "allow"\n'
+            '[[tables.columns]]\n'
+            'name = "recall"\nlabel = "Recall"\n'
+            'threshold = { unit = "rate", direction = "higher", kind = "absolute", value = 0.03 }\n',
+            encoding="utf-8",
+        )
+        self.replace("cohorts.csv", b"class,recall\nnew,0.5\n")
+        result = self.compare()
+        self.assertEqual((result.status, result.exit_code), ("incomparable", 2))
+        self.assertIn("no paired numerical measurements", result.errors[0])
+        self.assertEqual(
+            {row.key: row.status for row in result.findings},
+            {("common",): "removed", ("rare",): "removed", ("new",): "added"},
+        )
+
+        self.replace("cohorts.csv", b"class,recall\nnew,0.5\ncommon,0.951111\n")
+        result = self.compare()
+        self.assertEqual(result.exit_code, 0)
+        self.assertEqual({row.key: row.status for row in result.findings}[("common",)], "unchanged")
+
     def test_policy_rejects_parent_artifact_paths(self) -> None:
         policy = self.policy.read_text(encoding="utf-8").replace('file = "metrics.json"', 'file = "../metrics.json"')
         self.policy.write_text(policy, encoding="utf-8")
