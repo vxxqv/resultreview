@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "python3 -m venv .venv-vercel && .venv-vercel/bin/python -m pip install .",
+  "buildCommand": ".venv-vercel/bin/python scripts/build_demo.py --public",
+  "outputDirectory": "build/demo"
+}
