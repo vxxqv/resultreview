@@ -44,7 +44,7 @@ key_changes = "allow"
 minimum_shared_fraction = 0.8
 ```
 
-This example requires at least 80 percent of the baseline keys and 80 percent of the candidate keys to be shared. Eight shared keys out of 10 baseline keys and 12 candidate keys would fail because candidate coverage is about 67 percent. The comparison is incomparable (exit code `2`) and still reports the shared measurements and any added or removed rows. Empty tables contribute zero coverage, so a positive minimum requires at least one shared key. Set `0` or omit the field to use the existing behavior.
+This example requires at least 80 percent of the baseline keys and 80 percent of the candidate keys to be shared. Eight shared keys out of 10 baseline keys and 12 candidate keys would fail because candidate coverage is about 67 percent. The comparison is incomparable (exit code `2`) and still reports the shared measurements and any added or removed rows. Empty tables contribute zero coverage, so a positive minimum requires at least one shared key. Set `0` or omit the field to use the existing behavior. [Run the coverage example](recipes.md#check-which-csv-rows-still-match).
 
 For CSVs the CLI accepts a UTF-8 header and comma-separated values. Extra columns may be present. Selected values must be finite and within the documented unit domain. Per-file input is limited to 8 MiB, with 24 MiB across the selected files in each bundle. A CSV can have up to 5,000 rows, and the complete report can contain up to 10,000 findings. PNGs have a 3 MiB file limit, a 4,096-pixel side limit, and an 8-million-pixel area limit.
 

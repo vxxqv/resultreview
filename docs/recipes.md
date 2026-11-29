@@ -4,6 +4,16 @@
 
 The [three Python demo cases](../examples/classifier/) use the same report renderer as the CLI. [Download the demo fixtures](https://vxxqv.github.io/resultreview/classifier-fixtures.zip) to inspect the files behind the report. The 1,000 rows are synthetic. The full baseline and candidate totals are in [the example notes](../examples/README.md).
 
+## Check which CSV rows still match
+
+The [synthetic coverage policy](../examples/key-coverage/review.toml) allows additions and removals while requiring half of each table's keys to be shared. The candidate export drops `rare`, adds two keys, and retains `common`. Overall accuracy still rises from 93.0% to 93.2%.
+
+```sh
+result-review compare examples/classifier/baseline examples/key-coverage/candidate --policy examples/key-coverage/review.toml --output build/coverage.html
+```
+
+The shared row covers 1 of 2 baseline keys (50.00%) and 1 of 3 candidate keys (33.33%). The command returns `2` and writes both reports. Open `build/coverage.html` to see the counts, the aggregate improvement, and the added and removed rows.
+
 ## R request latency
 
 Use R to produce two small CSVs and ResultReview to apply a tolerable relative change. Run these commands from the checkout in a POSIX shell.

@@ -1,0 +1,22 @@
+version = 1
+name = "Classifier coverage"
+
+[[metrics]]
+id = "overall-accuracy"
+label = "Overall accuracy"
+file = "metrics.json"
+path = ["accuracy"]
+threshold = { unit = "rate", direction = "higher", kind = "absolute", value = 0.01 }
+
+[[tables]]
+id = "class-recall"
+label = "Recall by class"
+file = "cohorts.csv"
+keys = ["class"]
+key_changes = "allow"
+minimum_shared_fraction = 0.5
+
+[[tables.columns]]
+name = "recall"
+label = "Recall"
+threshold = { unit = "rate", direction = "higher", kind = "absolute", value = 0.03 }

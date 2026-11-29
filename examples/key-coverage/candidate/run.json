@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "run_id": "classifier-key-coverage",
+  "commit": "ffffffffffffffffffffffffffffffffffffffff",
+  "workflow": "classifier-quality",
+  "dataset": "synthetic-classifier-1000-v1",
+  "evaluation": "classifier-quality-v1",
+  "artifacts": {
+    "cohorts.csv": "a2166c9f39c79594add99c0dc1043edb8e2d29137c152f616ae909790e89cde8",
+    "metrics.json": "3dc430f38fcb6988f18c966700aaea89879c4d2e189b6e022cdbc321f3d9fee0"
+  }
+}
