@@ -56,4 +56,4 @@ Generate or download both bundles in an earlier step. The repository's [CI workf
 
 GitHub's job summary shows the decision and a short list of findings. The `status` and `artifact-url` outputs let a workflow reference the attached report. Use a unique artifact name per matrix job. Once results have been reviewed, set `fail-on-regression` to `"true"` to make a crossed limit fail the job after the artifact is attached. Incomparable inputs fail in both modes. The action works with read-only repository contents permission.
 
-The alpha accepts explicit saved directories. A producing workflow should select the baseline by workflow, successful conclusion, base commit, and artifact name. Fetching and selecting a prior GitHub run belongs before this step.
+For a saved baseline, follow [the exact-base workflow guide](github-actions.md) to select the workflow, successful push, base commit, and artifact name before the comparison step.

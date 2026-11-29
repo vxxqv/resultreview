@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "resultreview"
-version = "0.1.0a1"
+version = "0.1.0"
 description = "Review result regressions from two CI runs in one report"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,6 +12,11 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Vivaan Patni" }]
 keywords = ["ci", "regression-testing", "csv", "evaluation", "reproducibility"]
+
+[project.urls]
+Homepage = "https://vxxqv.github.io/resultreview/"
+Repository = "https://github.com/vxxqv/resultreview"
+Issues = "https://github.com/vxxqv/resultreview/issues"
 
 [project.scripts]
 result-review = "resultreview.cli:main"

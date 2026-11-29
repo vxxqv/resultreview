@@ -1,0 +1,18 @@
+name: Feature request
+description: Describe a review workflow ResultReview could support
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Review workflow today
+      description: Describe the inputs, the decision a reviewer makes, and the step that gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would improve it?
+      description: A small example of the expected report or behavior is helpful.
+    validations:
+      required: true

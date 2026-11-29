@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a reproducible comparison or CI problem
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: ResultReview version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - CLI
+        - GitHub Action
+        - Report or demo
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Small reproducible example
+      description: Include a command and the smallest shareable inputs or policy. Use the private reporting instructions for security issues.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true
