@@ -19,7 +19,7 @@ ResultReview requires Python 3.11 or newer and has no runtime dependencies.
 ```sh
 git clone https://github.com/vxxqv/resultreview.git
 cd resultreview
-python -m pip install https://github.com/vxxqv/resultreview/releases/download/v0.1.1/resultreview-0.1.1-py3-none-any.whl
+python -m pip install https://github.com/vxxqv/resultreview/releases/download/v0.2.0/resultreview-0.2.0-py3-none-any.whl
 result-review compare examples/classifier/baseline examples/classifier/candidate --policy examples/classifier/review.toml --output build/review.html
 ```
 
@@ -36,7 +36,7 @@ Open `build/review.html`. This example returns exit code `1` and writes both HTM
 Start in report-only mode to review changes against tolerances on a couple of representative PRs. Enable blocking once the team agrees on the limits. The Action attaches the report before it applies the verdict.
 
 ```yaml
-- uses: vxxqv/resultreview@v0.1.1
+- uses: vxxqv/resultreview@v0.2.0
   with:
     baseline: results/base
     candidate: results/pr
@@ -52,9 +52,9 @@ See the [baseline workflow](docs/github-actions.md) for selecting the successful
 | --- | --- |
 | [Policy and bundle guide](docs/guide.md) | Record your own CSV, JSON, and PNG artifacts and set meaningful limits. |
 | [GitHub Actions integration](docs/github-actions.md) | Publish trustworthy baselines, fetch by exact commit, and attach reports to CI. |
-| [Python and R examples](docs/recipes.md) | Try a classification regression and a latency change from independent producers. |
+| [Python and R examples](docs/recipes.md) | Try classification, shared-key coverage, and latency comparisons. |
 | [Report format](docs/report-format.md) | Consume stable statuses, decimal results, and provenance in automation. |
 | [Troubleshooting](docs/troubleshooting.md) | Recover missing, expired, or incomparable baselines. |
 | [Changelog](CHANGELOG.md) | Read versioned changes and compatibility notes. |
 
-To develop from the current checkout, run `python -m pip install -e .` and `python -m unittest discover -s tests`. The first public release is an early version for maintainers to try on real workflows. Share a small example and the comparison that you expected. [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+To develop from the current checkout, run `python -m pip install -e .` and `python -m unittest discover -s tests`. Share a small example and the comparison that you expected. [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
