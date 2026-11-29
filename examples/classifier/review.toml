@@ -1,0 +1,26 @@
+version = 1
+name = "Classifier quality"
+
+[[metrics]]
+id = "overall-accuracy"
+label = "Overall accuracy"
+file = "metrics.json"
+path = ["accuracy"]
+threshold = { unit = "rate", direction = "higher", kind = "absolute", value = 0.01 }
+
+[[tables]]
+id = "class-recall"
+label = "Recall by class"
+file = "cohorts.csv"
+keys = ["class"]
+key_changes = "reject"
+
+[[tables.columns]]
+name = "recall"
+label = "Recall"
+threshold = { unit = "rate", direction = "higher", kind = "absolute", value = 0.03 }
+
+[[plots]]
+id = "class-recall-plot"
+label = "Recall by class"
+file = "recall.png"

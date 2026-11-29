@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "run_id": "classifier-candidate",
+  "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "workflow": "classifier-quality",
+  "dataset": "synthetic-classifier-1000-v1",
+  "evaluation": "classifier-quality-v1",
+  "artifacts": {
+    "metrics.json": "b0b0fdddaa23e5cac0ba947d52d36999631f7666ad1ae43dee8e0da5a9f87d74",
+    "cohorts.csv": "b12287225677f1d12cb9d7e591e29fe978b4d6e96bee0d3501e332f380e921ae",
+    "recall.png": "7efaf48662d9cb07663479b141a13d9acdae31b509d194e6a037189fe5f15d18"
+  }
+}

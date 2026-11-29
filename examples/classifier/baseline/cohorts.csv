@@ -1,0 +1,3 @@
+class,correct,cases,recall
+common,856,900,0.951111
+rare,74,100,0.740000
