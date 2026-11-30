@@ -2,6 +2,15 @@ name: Publish the demo
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'examples/**'
+      - 'scripts/build_demo.py'
+      - 'src/resultreview/**'
+      - 'pyproject.toml'
+      - 'MANIFEST.in'
 
 permissions:
   contents: read
