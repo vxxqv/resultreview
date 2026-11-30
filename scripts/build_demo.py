@@ -13,7 +13,15 @@ from resultreview.compare import compare_paths
 from resultreview.report import DEMO_CASES
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLES = ROOT / "examples" / "classifier"
+EXAMPLES = ROOT / "examples"
+CLASSIFIER = EXAMPLES / "classifier"
+COVERAGE = EXAMPLES / "key-coverage"
+COMPARISONS = {
+    "index.html": (CLASSIFIER / "candidate", CLASSIFIER / "review.toml", 1),
+    "reordered.html": (CLASSIFIER / "reordered", CLASSIFIER / "review.toml", 0),
+    "incomparable.html": (CLASSIFIER / "different-data", CLASSIFIER / "review.toml", 2),
+    "coverage.html": (COVERAGE / "candidate", COVERAGE / "review.toml", 2),
+}
 SITE = "https://vxxqv.github.io/resultreview/"
 REPO = "https://github.com/vxxqv/resultreview"
 ANALYTICS = """\
@@ -44,11 +52,11 @@ def add_demo_analytics(report: Path) -> None:
 
 
 def write_fixtures(destination: Path) -> None:
-    source_files = [item for item in EXAMPLES.rglob("*") if item.is_file()]
-    source_files.append(EXAMPLES.parent / "README.md")
+    source_files = [item for example in (CLASSIFIER, COVERAGE) for item in example.rglob("*") if item.is_file()]
+    source_files.append(EXAMPLES / "README.md")
     with ZipFile(destination / "classifier-fixtures.zip", "w", ZIP_DEFLATED) as output:
         for source in sorted(source_files):
-            name = source.relative_to(EXAMPLES.parent).as_posix()
+            name = source.relative_to(EXAMPLES).as_posix()
             item = ZipInfo(name)
             item.compress_type = ZIP_DEFLATED
             output.writestr(item, source.read_bytes())
@@ -61,11 +69,13 @@ def main() -> int:
     args = arguments.parse_args()
     destination = args.output
     enable_analytics = args.public and os.environ.get("VERCEL_ENV") == "production"
-    candidates = ("candidate", "reordered", "different-data")
-    for (filename, _), candidate, expected in zip(DEMO_CASES, candidates, (1, 0, 2), strict=True):
-        result = compare_paths(EXAMPLES / "baseline", EXAMPLES / candidate, EXAMPLES / "review.toml")
+    if COMPARISONS.keys() != {filename for filename, _ in DEMO_CASES}:
+        arguments.error("Install ResultReview from this checkout before building its demo (python -m pip install .).")
+    for filename, _ in DEMO_CASES:
+        candidate, policy, expected = COMPARISONS[filename]
+        result = compare_paths(CLASSIFIER / "baseline", candidate, policy)
         if result.exit_code != expected:
-            raise RuntimeError(f"{candidate} returned {result.exit_code}, expected {expected}.")
+            raise RuntimeError(f"{filename} returned {result.exit_code}, expected {expected}.")
         html, _ = write_reports(
             result, destination / filename, demo=filename,
             demo_site=SITE if args.public else None, repository=REPO if args.public else None,

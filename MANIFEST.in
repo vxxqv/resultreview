@@ -1,4 +1,4 @@
-include LICENSE README.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md SUPPORT.md CHANGELOG.md action.yml
+include LICENSE README.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md SUPPORT.md CHANGELOG.md CITATION.cff action.yml
 recursive-include .github *.yml *.md
 recursive-include docs *.md *.png
 recursive-include examples *.md *.py *.R *.toml *.json *.csv *.png
