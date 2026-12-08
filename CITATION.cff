@@ -2,13 +2,20 @@ cff-version: 1.2.0
 message: "If you use ResultReview, cite the exact release."
 title: "ResultReview"
 type: software
-version: "0.2.0"
+version: "0.2.1"
 license: MIT
-date-released: 2026-11-29
+date-released: 2026-12-08
 authors:
   - family-names: Patni
     given-names: Vivaan
     orcid: "https://orcid.org/0009-0005-1859-5107"
 repository-code: "https://github.com/vxxqv/resultreview"
 url: "https://vxxqv.github.io/resultreview/"
-doi: "10.5281/zenodo.24665532"
+references:
+  - type: software
+    title: "resultreview"
+    version: "0.2.0"
+    doi: "10.5281/zenodo.24665532"
+    authors:
+      - family-names: Patni
+        given-names: Vivaan
