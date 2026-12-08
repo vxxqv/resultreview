@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Show the low-overlap case in the browser demo, with the original CSVs and a report that explains which row keys did not match.
+- Rebuild the demo when comparison code or its fixtures change.
+
 ## 0.2.0
 
 - Add `minimum_shared_fraction` to keyed CSV rules. ResultReview reports an incomparable result when either run has too few shared row keys and retains the measurements and key changes in the report.
