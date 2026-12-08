@@ -19,7 +19,7 @@ ResultReview requires Python 3.11 or newer and has no runtime dependencies.
 ```sh
 git clone https://github.com/vxxqv/resultreview.git
 cd resultreview
-python -m pip install https://github.com/vxxqv/resultreview/releases/download/v0.2.0/resultreview-0.2.0-py3-none-any.whl
+python -m pip install https://github.com/vxxqv/resultreview/releases/download/v0.2.1/resultreview-0.2.1-py3-none-any.whl
 result-review compare examples/classifier/baseline examples/classifier/candidate --policy examples/classifier/review.toml --output build/review.html
 ```
 
