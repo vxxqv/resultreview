@@ -32,6 +32,10 @@ jobs:
           python-version: '3.14'
       - run: python -m pip install .
       - run: python scripts/build_demo.py --public
+      - name: Add Cloudflare Web Analytics to the published site
+        uses: vxxqv/vxxqv.github.io/.github/actions/web-analytics@e1ce91c034dd3909d5e3656bfe0088e2a2f9d693
+        with:
+          directory: build/demo
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: build/demo
