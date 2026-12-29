@@ -10,6 +10,9 @@ from tempfile import TemporaryDirectory
 from . import __version__
 from .artifacts import Provenance, record_run
 from .compare import Comparison, compare_paths
+from .delivery import publish, validate_paths
+from .junit import junit_xml
+from .measurements import findings_csv
 from .github_baseline import GitHub, fetch_baseline
 from .policy import load_policy
 from .report import context, escape, measure_name, number, render
@@ -66,17 +69,18 @@ def compare_command(args: argparse.Namespace) -> int:
         raise InputError("--output must be an .html path.")
     output = args.output.resolve()
     json_file = output.with_suffix(".json")
-    sources = [args.baseline.resolve(), args.candidate.resolve()]
-    paths = [output, json_file.resolve()]
-    if args.summary:
-        paths.append(args.summary.resolve())
-    if len(paths) != len(set(paths)):
-        raise InputError("HTML, JSON, and summary paths must be distinct.")
-    if args.policy.resolve() in paths or any(path.is_relative_to(root) for path in paths for root in sources):
-        raise InputError("Write reports and summaries outside the input bundles and policy file.")
+    for path, suffix in ((args.csv, ".csv"), (args.junit, ".xml")):
+        if path and path.suffix.casefold() != suffix:
+            raise InputError(f"Expected a {suffix} report path.")
+    paths = [output, json_file, *(p for p in (args.summary, args.csv, args.junit) if p)]
+    validate_paths(paths, [args.baseline, args.candidate], args.policy)
 
     result = compare_paths(args.baseline, args.candidate, args.policy)
     html_path, json_path = write_reports(result, output)
+    if args.csv:
+        publish(args.csv, findings_csv(result))
+    if args.junit:
+        publish(args.junit, junit_xml(result))
     if args.summary:
         with args.summary.open("a", encoding="utf-8", newline="\n") as stream:
             stream.write(markdown_summary(result))
@@ -113,6 +117,8 @@ def main(argv: list[str] | None = None) -> int:
     compare.add_argument("--policy", type=Path, required=True, help="Comparison policy in TOML.")
     compare.add_argument("--output", type=Path, default=Path("report.html"), help="HTML report path.")
     compare.add_argument("--summary", type=Path, help="Append a short Markdown summary to this file.")
+    compare.add_argument("--csv", type=Path, help="Write a CSV table of findings and errors.")
+    compare.add_argument("--junit", type=Path, help="Write JUnit XML for a test dashboard.")
     compare.set_defaults(handler=compare_command)
 
     record = commands.add_parser("record", help="Create run.json from the inputs selected by a policy.")
