@@ -19,9 +19,11 @@ ResultReview requires Python 3.11 or newer and has no runtime dependencies.
 ```sh
 git clone https://github.com/vxxqv/resultreview.git
 cd resultreview
-python -m pip install https://github.com/vxxqv/resultreview/releases/download/v0.2.1/resultreview-0.2.1-py3-none-any.whl
+python -m pip install https://github.com/vxxqv/resultreview/releases/download/v0.3.0/resultreview-0.3.0-py3-none-any.whl
 result-review compare examples/classifier/baseline examples/classifier/candidate --policy examples/classifier/review.toml --output build/review.html
 ```
+
+Add `--junit build/junit.xml --csv build/findings.csv` for a [test dashboard and spreadsheet](docs/ci-exports.md).
 
 Open `build/review.html`. This example returns exit code `1` and writes both HTML and JSON. Replace `candidate` with `reordered` for a pass, or `different-data` for an incomparable report. To build all four browser reports, install the current checkout with `python -m pip install .`, run `python scripts/build_demo.py`, and open `build/demo/index.html`.
 
