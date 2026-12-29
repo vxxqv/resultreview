@@ -1,5 +1,9 @@
 # Compare pull requests in GitHub Actions
 
+## Read the comparison in the same job
+
+Set the action step ID to `review`. From version 0.3 onward, the artifact contains HTML, JSON, findings CSV and JUnit XML. The outputs `${{ steps.review.outputs.junit }}` and `${{ steps.review.outputs.csv }}` point to runner-local files. Pass those paths to a test importer or upload step with `if: always()` when regressions fail the job. Check that each file exists before processing it. See [export semantics](ci-exports.md).
+
 ## Choose the base and candidate
 
 If you produce both bundles in a single job, pass those directories to the Action. That setup is useful for benchmarks where runners need matched conditions. For a saved baseline, publish the output of a successful push. Record the actual source commit and run ID so the CLI can verify the artifact.

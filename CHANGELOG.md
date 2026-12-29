@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Export numerical comparisons as JUnit XML and findings CSV using `--junit` and `--csv`. Input errors remain distinct from regressions.
+- Attach both files to GitHub Actions reviews and expose their local paths to later steps.
+- Check conflicting output paths before writing reports. Existing verdicts and CLI exit codes are unchanged.
+
 ## 0.2.1
 
 - Show the low-overlap case in the browser demo, with the original CSVs and a report that explains which row keys did not match.

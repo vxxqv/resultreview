@@ -15,13 +15,19 @@ inputs:
     description: Set true to fail the job when a numerical limit is exceeded
     default: "false"
   artifact-name:
-    description: Name for the attached HTML and JSON bundle
+    description: Name for the attached HTML, JSON, CSV and JUnit bundle
     default: resultreview
 
 outputs:
   status:
     description: passed, regression, or incomparable
     value: ${{ steps.compare.outputs.status }}
+  csv:
+    description: Local path to the findings CSV
+    value: ${{ steps.compare.outputs.csv }}
+  junit:
+    description: Local path to the JUnit XML report
+    value: ${{ steps.compare.outputs.junit }}
   artifact-url:
     description: GitHub Actions artifact download URL
     value: ${{ steps.upload.outputs.artifact-url }}
@@ -54,6 +60,8 @@ runs:
         path: |
           ${{ steps.compare.outputs.html }}
           ${{ steps.compare.outputs.json }}
+          ${{ steps.compare.outputs.csv }}
+          ${{ steps.compare.outputs.junit }}
         if-no-files-found: error
     - name: Apply configured verdict
       if: ${{ always() && steps.compare.outputs.code != '' }}

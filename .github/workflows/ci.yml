@@ -50,10 +50,14 @@ jobs:
         shell: bash
         env:
           REVIEW_STATUS: ${{ steps.review.outputs.status }}
+          JUNIT: ${{ steps.review.outputs.junit }}
+          FINDINGS: ${{ steps.review.outputs.csv }}
           REPORT_URL: ${{ steps.review.outputs.artifact-url }}
         run: |
           test "$REVIEW_STATUS" = regression
           test -n "$REPORT_URL"
+          grep -q '<failure ' "$JUNIT"
+          grep -q '^regression,' "$FINDINGS"
 
   publish-baseline:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

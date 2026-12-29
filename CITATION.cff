@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use ResultReview, cite the exact release."
 title: "ResultReview"
 type: software
-version: "0.2.1"
+version: "0.3.0"
 license: MIT
-date-released: 2026-12-08
+date-released: 2026-12-30
 authors:
   - family-names: Patni
     given-names: Vivaan
